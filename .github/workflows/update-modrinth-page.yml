@@ -21,7 +21,6 @@ jobs:
           CATEGORIES: '["management","utility"]'
           ADDITIONAL_CATEGORIES: '[]'
           PLATFORMS: 'fabric'
-          BSTATS_ID: ''
           LICENSE_ID: 'LicenseRef-All-Rights-Reserved'
           LICENSE_URL: ''
           WIKI_URL: ''
@@ -79,9 +78,6 @@ jobs:
           for key in filter(None, os.environ["PLATFORMS"].split(",")):
               url, label, badge = platforms[key]
               platform_lines.append(f'    <a href="{url}"><img alt="{label}" height="56" src="{badge}"></a>')
-          metrics = ""
-          if os.environ["BSTATS_ID"]:
-              metrics = f'    <a href="https://bstats.org/plugin/bukkit/{html.escape(os.environ["PROJECT_NAME"])}/{os.environ["BSTATS_ID"]}"><img alt="bStats" src="https://img.shields.io/badge/bStats-{os.environ["BSTATS_ID"]}-2F9BE6?style=for-the-badge"></a>\n'
 
           header = f"""<div align="center">
             <h1>{html.escape(os.environ["PROJECT_NAME"])}</h1>
@@ -98,7 +94,7 @@ jobs:
             </p>
 
             <p>
-          {metrics}    <a href="https://github.com/{os.environ["GITHUB_REPOSITORY"]}/releases/latest"><img alt="Release" src="https://img.shields.io/github/v/release/{os.environ["GITHUB_REPOSITORY"]}?style=for-the-badge"></a>
+              <a href="https://github.com/{os.environ["GITHUB_REPOSITORY"]}/releases/latest"><img alt="Release" src="https://img.shields.io/github/v/release/{os.environ["GITHUB_REPOSITORY"]}?style=for-the-badge"></a>
               <img alt="Java 25" src="https://img.shields.io/badge/Java-25-5382A1?style=for-the-badge">
               <img alt="Minecraft 26.4.1" src="https://img.shields.io/badge/Minecraft-26.4.1-62B47A?style=for-the-badge">
             </p>
@@ -120,11 +116,7 @@ jobs:
           test "$(stat -c%s "$icon")" -le 262144
           curl --fail-with-body --silent --show-error --request PATCH --header "$auth" --header "$agent" --header "Content-Type: image/png" --data-binary @"$icon" "$api/project/$project_id/icon?ext=png"
 
-          if [ -n "$BSTATS_ID" ]; then
-            jq -n '{set:[{type:"telemetry",consent:"opt_out",data_collected:["https://bstats.org/docs/server-owners"]}],remove:[]}' > modrinth-disclosures.json
-          else
-            jq -n '{set:[],remove:["telemetry"]}' > modrinth-disclosures.json
-          fi
+          jq -n '{set:[],remove:["telemetry"]}' > modrinth-disclosures.json
           curl --fail-with-body --silent --show-error --request PATCH --header "$auth" --header "$agent" --header "Content-Type: application/json" --data-binary @modrinth-disclosures.json "$api_v3/project/$project_id/disclosures"
 
           curl --fail-with-body --silent --show-error --header "$auth" --header "$agent" --output saved-project.json "$api/project/$project_id"
@@ -153,8 +145,4 @@ jobs:
           PY
 
           curl --fail-with-body --silent --show-error --header "$auth" --header "$agent" --output saved-disclosures.json "$api_v3/project/$project_id/disclosures"
-          if [ -n "$BSTATS_ID" ]; then
-            python -c 'import json; d=json.load(open("saved-disclosures.json")); assert any(x.get("type") == "telemetry" and x.get("consent") == "opt_out" for x in d["disclosures"])'
-          else
-            python -c 'import json; d=json.load(open("saved-disclosures.json")); assert all(x.get("type") != "telemetry" for x in d["disclosures"])'
-          fi
+          python -c 'import json; d=json.load(open("saved-disclosures.json")); assert all(x.get("type") != "telemetry" for x in d["disclosures"])'
