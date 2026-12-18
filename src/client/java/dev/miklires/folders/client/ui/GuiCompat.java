@@ -3,7 +3,7 @@ package dev.miklires.folders.client.ui;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
@@ -64,7 +64,7 @@ public final class GuiCompat {
      */
     public static void blit(GuiGraphicsExtractor graphics, Identifier texture,
                             int x, int y, int width, int height, int tint) {
-        graphics.blit(RenderPipelines.GUI_TEXTURED, texture, x, y, 0.0f, 0.0f,
+        graphics.blit(GuiPipeline.TEXTURED, texture, x, y, 0.0f, 0.0f,
                 width, height, width, height, width, height, tint);
     }
 

@@ -23,8 +23,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class AbstractSelectionListMixin {
 
     @Inject(method = "extractWidgetRenderState", at = @At("HEAD"))
-    private void folders$beforeRender(GuiGraphicsExtractor graphics, int mouseX, int mouseY,
-                                      float partialTick, CallbackInfo info) {
+    private void folders$beforeRender(GuiGraphicsExtractor graphics, CallbackInfo info) {
         FolderListController<?> controller = folders$controller();
         if (controller != null) {
             FoldersListHooks.beforeRender((AbstractSelectionList<?>) (Object) this, controller);
@@ -33,11 +32,10 @@ public abstract class AbstractSelectionListMixin {
 
     /** Ghost preview and context menu, drawn last so they land on top. */
     @Inject(method = "extractWidgetRenderState", at = @At("TAIL"))
-    private void folders$afterRender(GuiGraphicsExtractor graphics, int mouseX, int mouseY,
-                                     float partialTick, CallbackInfo info) {
+    private void folders$afterRender(GuiGraphicsExtractor graphics, CallbackInfo info) {
         FolderListController<?> controller = folders$controller();
         if (controller != null) {
-            FoldersListHooks.afterRender(graphics, controller, mouseX, mouseY);
+            FoldersListHooks.afterRender(graphics, controller, graphics.mouseX(), graphics.mouseY());
         }
     }
 

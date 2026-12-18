@@ -111,7 +111,7 @@ public abstract class PackSelectionScreenMixin extends Screen {
                 Component.translatable("folders.rename.folder"));
         field.setMaxLength(Folder.MAX_NAME_LENGTH);
         field.setResponder(PackRenameBar::changed);
-        field.visible = false;
+        field.setVisible(false);
         field.active = false;
         return Gutter.anchor(field, 2, 120);
     }
@@ -136,7 +136,7 @@ public abstract class PackSelectionScreenMixin extends Screen {
             return;
         }
         boolean wanted = PackRenameBar.isActive();
-        if (wanted == field.visible) {
+        if (wanted == field.isVisible()) {
             // Clicking anywhere else is how you finish typing.
             if (wanted && !field.isFocused()) {
                 PackRenameBar.end();
@@ -146,12 +146,12 @@ public abstract class PackSelectionScreenMixin extends Screen {
         if (wanted) {
             field.setValue(PackRenameBar.initial());
             field.setHint(Component.translatable(PackRenameBar.labelKey()));
-            field.visible = true;
+            field.setVisible(true);
             field.active = true;
             field.setFocused(true);
             setFocused(field);
         } else {
-            field.visible = false;
+            field.setVisible(false);
             field.active = false;
             field.setFocused(false);
             if (getFocused() == field) {

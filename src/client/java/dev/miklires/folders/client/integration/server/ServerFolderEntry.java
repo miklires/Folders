@@ -40,10 +40,9 @@ public final class ServerFolderEntry extends ServerSelectionList.Entry implement
     }
 
     @Override
-    public void extractContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY,
-                               boolean hovered, float delta) {
+    public void extractContent(GuiGraphicsExtractor graphics, boolean hovered) {
         delegate.render(graphics, getX(), getContentY(), getContentWidth(), getContentHeight(),
-                mouseX, mouseY, hovered);
+                graphics.mouseX(), graphics.mouseY(), hovered);
     }
 
     @Override

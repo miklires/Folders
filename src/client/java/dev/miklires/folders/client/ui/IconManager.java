@@ -6,14 +6,17 @@ import dev.miklires.folders.core.data.FolderIcon;
 import dev.miklires.folders.core.storage.PngHeaderValidator;
 import net.minecraft.client.Minecraft;
 import com.mojang.blaze3d.platform.NativeImage;
-import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.client.renderer.texture.Base64TextureProvider2d;
+import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.resources.Identifier;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.ByteArrayInputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.util.Base64;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
@@ -70,18 +73,22 @@ public final class IconManager {
         Path path = Folders.data().storage().iconDirectory().resolve(file);
         try {
             PngHeaderValidator.validate(path, MAX_FILE_BYTES, MAX_DIMENSION);
-            NativeImage image;
+            byte[] png;
             try (InputStream in = Files.newInputStream(path)) {
-                image = NativeImage.read(in);
+                png = in.readNBytes((int) MAX_FILE_BYTES + 1);
             }
-            if (image.getWidth() > MAX_DIMENSION || image.getHeight() > MAX_DIMENSION) {
-                image.close();
-                throw new IOException("icon is larger than " + MAX_DIMENSION + "px");
+            if (png.length > MAX_FILE_BYTES) {
+                throw new IOException("icon exceeds the maximum file size");
+            }
+            try (NativeImage image = NativeImage.read(new ByteArrayInputStream(png))) {
+                if (image.getWidth() > MAX_DIMENSION || image.getHeight() > MAX_DIMENSION) {
+                    throw new IOException("icon is larger than " + MAX_DIMENSION + "px");
+                }
             }
 
             Identifier id = Identifier.fromNamespaceAndPath(Folders.MOD_ID, "icon/" + sanitiseForIdentifier(file));
-            Minecraft.getInstance().getTextureManager()
-                    .register(id, new DynamicTexture(() -> id.toString(), image));
+            TextureManager textures = Minecraft.getInstance().getTextureManager();
+            textures.registerProvider(id, new Base64TextureProvider2d(Base64.getEncoder().encodeToString(png)));
             CACHE.put(file, id);
             return Optional.of(id);
         } catch (Exception e) {
@@ -130,7 +137,10 @@ public final class IconManager {
 
     /** Drops a cached texture so the next draw reloads it. */
     public static void forget(String fileName) {
-        CACHE.remove(fileName);
+        Identifier removed = CACHE.remove(fileName);
+        if (removed != null) {
+            Minecraft.getInstance().getTextureManager().release(removed);
+        }
         FAILED.remove(fileName);
     }
 
