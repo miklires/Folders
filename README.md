@@ -11,7 +11,7 @@ behaves exactly as it did before, with every world, server and pack where it was
 
 ## Status
 
-**This build targets Minecraft 26.4.1.** A development launch
+**This build targets Minecraft 26.4.** A development launch
 also forces all three supported screen classes through Mixin at startup, so a
 stale injection point fails immediately instead of waiting for that screen to open.
 
@@ -70,8 +70,8 @@ version that Gradle 9.0 rejects outright, and the failure reads as an
 unresolvable artifact rather than a version mismatch. In IntelliJ, set
 *Build tools → Gradle → Use Gradle from: gradle-wrapper.properties*.
 
-Versions in `gradle.properties` match ChatUtils: Minecraft `26.4.1`, loader
-`0.20.1`, Fabric API `0.170.0+26.4.1`, Loom `1.19.7`, Java 25, Mojang
+Versions in `gradle.properties` match ChatUtils: Minecraft `26.4`, loader
+`0.20.1`, Fabric API `0.169.4+26.4`, Loom `1.19.7`, Java 25, Mojang
 mappings (no `mappings` dependency — Loom defaults to them).
 
 The Gradle JVM should be 21 or newer; the Java 25 toolchain is fetched by
